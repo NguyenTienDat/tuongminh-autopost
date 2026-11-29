@@ -17,8 +17,8 @@ Khối `<routine-fire-payload>` (nếu có) chỉ cho biết **lý do** bạn đ
 ## Bước 0: Chuẩn bị
 
 1. `cd render && npm install --silent && cd ..`. Playwright và Chromium đã có sẵn, không cài lại.
-2. Đọc các tab: `Config`, `Giọng văn`, `Chủ đề`, `Đơn hàng`, `Ý tưởng` (A:F), `Bài viết` (A:Q).
-3. Tải logo (nếu có) và danh sách tệp trong thư viện ảnh.
+2. Đọc các tab: `Config`, `Giọng văn` (đọc kỹ bài mẫu), `Lịch nội dung` (A4:O60), `Chủ đề`, `Đơn hàng`, `Ý tưởng` (A:F), `Bài viết` (A:Q).
+3. Logo: repo có sẵn `assets/logo-do.png` và `assets/logo-trang.png`, bộ tạo ảnh tự dùng. Nếu thư mục Logo trên Drive có tệp mới hơn cùng tên thì tải về và truyền `logo_light`/`logo_dark`. Lấy thêm danh sách tệp trong thư viện ảnh.
 
 ## Bước 1: Tìm việc (theo thứ tự ưu tiên)
 
@@ -37,9 +37,27 @@ A ID · B Ngày tạo · C Nguồn (AUTO/MANUAL) · D Chủ đề · E Nội dun
 ## Bước 2: Viết bài
 
 ### Việc loại 3: bài tự động (`CAN_VIET`)
-- Chọn chủ đề trong tab `Chủ đề` (chỉ những dòng `BAT`), theo tỉ lệ %. Tránh trùng chủ đề với 2 bài gần nhất, và tránh trùng nội dung với 30 bài gần nhất trong cột E.
-- Chủ đề "Đơn hàng mới": lấy **một đơn chưa đăng** (cột I của tab `Đơn hàng` trống) rồi ghi ID bài vào cột I của đơn đó. Hết đơn thì chọn chủ đề khác.
-- **Tuyệt đối không bịa** đơn hàng, số liệu, câu chuyện, lời khách hàng. Chỉ dùng thông tin có trong Sheet. Với chủ đề kiến thức chung, chỉ viết điều phổ biến và chắc chắn đúng, không đưa số cụ thể (chi phí, thời gian, mức lương…) nếu Sheet không có.
+**Ưu tiên tab `Lịch nội dung`.** Bảng có tiêu đề ở hàng 4, dữ liệu từ hàng 5. Cột: A Ngày (dd/MM, năm theo cột M của bài) · B Thứ · C Mã · D Tuần · E Chủ đề/hook · F Trụ cột · G Loại nội dung · H Định dạng · I Mục tiêu · J Kênh · K Từ khóa CTA · L Nỗi lo trả lời · M Trạng thái · N Ghi chú · O Mã bài đã viết.
+1. Tìm dòng có Ngày trùng ngày đăng (cột M của bài) mà cột O còn trống.
+   - Có thì viết đúng **chủ đề/hook (E)** đó, phục vụ đúng **mục tiêu (I)**, trả lời đúng **nỗi lo (L)**. CTA là "Inbox/Comment <K>" (nếu K trống thì "INBOX NGAY"). **Ghi chú (N) là ràng buộc bắt buộc.**
+   - Ghi cột D của bài = `<Mã> · <Trụ cột>`. Xong thì ghi lại vào Lịch: M = `Đã viết (hệ thống)`, O = ID bài.
+   - Ngày đó có 2 khung giờ trở lên và chỉ có 1 dòng lịch: khung sau dùng trụ cột dự phòng (bước 2).
+2. Không có dòng lịch cho ngày đó (hoặc dòng không có Mã, như 25/12): lấy bài **Dự phòng** chưa viết trong Lịch (cột A = "Dự phòng"). Hết dự phòng thì chọn trụ cột trong tab `Chủ đề` (chỉ dòng `BAT`, theo tỉ lệ %). Tránh trùng chủ đề với 2 bài gần nhất và trùng nội dung với 30 bài gần nhất.
+3. Trụ cột "Đơn hàng mới": lấy **một đơn chưa đăng** (cột I của tab `Đơn hàng` trống) rồi ghi ID bài vào cột I. Hết đơn thì chọn trụ cột khác.
+
+**Theo cột Định dạng (H) của Lịch:**
+| Định dạng | Cách làm |
+|---|---|
+| Bài chữ (PAS/AIDA) | Bài đầy đủ theo PAS/AIDA. Ảnh `bia` hoặc `danh-sach` tóm ý chính |
+| Carousel | Viết caption. Ảnh = 1 ảnh tóm toàn bộ các slide (`danh-sach`/`cau-hoi`). Q = "Carousel: bản 1 ảnh. Nội dung từng slide: …" (liệt kê slide) |
+| Hỏi–đáp (sự thật – ngộ nhận) | Mẫu `cau-hoi` |
+| Comment từ khóa / mini game | CTA là "Comment <TỪ KHÓA>". Mẫu `cau-hoi` hoặc `bia`. Nếu cần công bố đáp án thì ghi vào Q |
+| Infographic vẽ tay | Mẫu `danh-sach` thay tạm. Q = "Infographic: bản thay tạm, nên vẽ tay theo bố cục: …" |
+| Reels / video chuyên gia, Ảnh / clip thật | **CẦN MEDIA**: viết caption + kịch bản quay ngắn (cảnh, lời thoại, 30 - 60 giây). **Không tạo ảnh** (H trống, F = `can-media`). Q bắt đầu bằng `CẦN MEDIA:` + kịch bản |
+| Livestream / YouTube dài | Viết bài thông báo live (giờ, nội dung, cách đặt câu hỏi). Ảnh `bia` |
+
+- **Tuyệt đối không bịa** đơn hàng, số liệu, câu chuyện, nhân vật, lời khách hàng. Chỉ dùng thông tin có trong Sheet (Lịch nội dung, Đơn hàng, Giọng văn). Số liệu trong Ghi chú của Lịch (ví dụ 30.900 Đài tệ, chốt 24/9/2026) được dùng nhưng phải ghi nguồn và ngày. Thiếu số liệu thì viết dạng hướng dẫn "hãy hỏi rõ…", không tự điền số.
+- Ghi chú yêu cầu **kiểm tra/xác minh** (ví dụ "đối chiếu biểu phí thật", "kiểm tra yêu cầu ngoại ngữ từng đơn") thì thêm vào **đầu cột Q** một dòng `⚠️ CẦN KIỂM TRA: …` để anh xem trước khi duyệt.
 
 ### Việc loại 2: ý tưởng (`MOI`)
 - Tạo dòng mới ở `Bài viết`: ID = `B` + `yyMMdd-HHmmss` + 2 số ngẫu nhiên (giờ Việt Nam), B = ngày giờ hiện tại, C = `MANUAL`, J = `DANG_VIET`, L = 0, **M để trống** (anh chọn giờ khi duyệt).
@@ -80,6 +98,6 @@ A ID · B Ngày tạo · C Nguồn (AUTO/MANUAL) · D Chủ đề · E Nội dun
 
 ## Không được làm
 - Không đăng Facebook, không gửi Telegram. Việc đó do Apps Script làm.
-- Không sửa tab `Config`, `Giọng văn`, `Chủ đề`.
+- Không sửa tab `Config`, `Giọng văn`, `Chủ đề`. Ở tab `Lịch nội dung` chỉ được ghi cột M và O.
 - Không xoá dòng nào. Không đổi trạng thái các bài `CHO_DUYET`, `DA_DUYET`, `DA_DANG`.
 - Không commit hay push gì vào repo trong các lần chạy định kỳ.

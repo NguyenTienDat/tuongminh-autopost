@@ -79,6 +79,10 @@ Những thứ đã có sẵn:
 | `/huy` | Huỷ thao tác sửa đang chờ |
 | Gửi ảnh **trả lời** vào tin nhắn bài | Thay ảnh cho bài đó |
 
+### Bài cần ảnh/clip thật (Reels, Ảnh/clip thật)
+Claude viết caption kèm kịch bản quay. Anh trả lời (reply) ảnh vào tin nhắn bài để gắn ảnh, hoặc bấm 🚫 Không ảnh để đăng chỉ chữ. Clip/Reels vẫn đăng tay trên Facebook như trước.
+Dòng **⚠️ CẦN KIỂM TRA** trong tin nhắn là những điểm anh nên xác minh trước khi bấm Duyệt.
+
 ### Nút trên mỗi bài
 ✅ Duyệt · ✏️ Sửa (gõ yêu cầu sửa) · 🔄 Đổi ảnh · 🚫 Không ảnh · ❌ Bỏ
 
@@ -86,8 +90,9 @@ Những thứ đã có sẵn:
 | Tab | Anh chỉnh gì |
 |---|---|
 | **Config** | Bật/tắt tự động, giờ đăng (nhiều giờ thì cách nhau dấu phẩy), ngày đăng, viết trước bao nhiêu giờ, chưa duyệt thì bỏ qua hay đăng luôn, độ dài bài… |
+| **Lịch nội dung** | Lịch 31 ngày tháng 12, chép từ kế hoạch marketing. Đến ngày nào Claude viết đúng chủ đề/hook, từ khóa CTA và ghi chú của ngày đó. Anh thêm hoặc sửa dòng thoải mái, giữ nguyên cột |
 | **Giọng văn** | Giọng văn, cấu trúc bài, từ cấm, **bài mẫu**: Claude bắt chước theo đây |
-| **Chủ đề** | Các nhóm chủ đề, tỉ lệ %, mẫu ảnh, bật/tắt |
+| **Chủ đề** | 7 trụ cột dự phòng, dùng cho ngày không có trong Lịch nội dung |
 | **Đơn hàng** | Nhập đơn hàng thật. Claude lần lượt viết bài cho đơn chưa đăng |
 | **Ý tưởng** | Gõ ý tưởng vào cột A. Khoảng 5 phút sau Claude tự viết |
 | **Bài viết** | Lịch sử mọi bài (chỉ xem). Bài lỗi: sửa xong đổi trạng thái về `DA_DUYET` để đăng lại |

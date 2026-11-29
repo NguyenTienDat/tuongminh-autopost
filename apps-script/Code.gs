@@ -334,6 +334,11 @@ function onButton(q) {
 
   switch (act) {
     case 'ok': {
+      if (post.v[P.TEMPLATE - 1] === 'can-media' && !post.v[P.IMG - 1]) {
+        answer('Bài cần ảnh/clip thật');
+        say(`🎬 Bài ${id} cần ảnh/clip thật. Anh trả lời (reply) ảnh vào tin nhắn bài, hoặc bấm 🚫 Không ảnh nếu muốn đăng chỉ chữ.`);
+        break;
+      }
       clearButtons();
       if (post.v[P.TIME - 1]) {
         setCells(post.row, { [P.STATUS]: S.DA_DUYET });
@@ -413,8 +418,10 @@ function sendPending(rows) {
         v[P.EDITS - 1] > 0 ? `🛠 BÀI ĐÃ SỬA (lần ${v[P.EDITS - 1]}) – ${id}` : `📝 BÀI MỚI – ${id}`,
         `Chủ đề: ${v[P.TOPIC - 1] || '-'} · ${v[P.SOURCE - 1] === 'AUTO' ? 'Tự động' : 'Theo yêu cầu'}`,
         v[P.TIME - 1] ? `🕐 Giờ đăng: ${tstr(v[P.TIME - 1])}` : '🕐 Giờ đăng: anh chọn sau khi duyệt',
+        v[P.NOTE - 1] ? `📌 ${String(v[P.NOTE - 1]).slice(0, 1200)}` : '',
+        v[P.TEMPLATE - 1] === 'can-media' && !v[P.IMG - 1] ? '🎬 Bài này CẦN ẢNH/CLIP THẬT: anh trả lời (reply) ảnh vào tin này, hoặc bấm 🚫 Không ảnh để đăng chỉ chữ.' : '',
         '━━━━━━━━━━━━',
-      ].join('\n');
+      ].filter(Boolean).join('\n');
       const tail = v[P.PROMPT - 1] ? `\n━━━━━━━━━━━━\n🎨 Prompt ảnh (nếu anh muốn tự tạo ảnh khác):\n${v[P.PROMPT - 1]}` : '';
       let body = `${head}\n${v[P.TEXT - 1]}${tail}`;
       if (body.length > 4000) body = body.slice(0, 3990) + '…';

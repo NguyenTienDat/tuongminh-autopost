@@ -12,7 +12,8 @@ const C = {
   white: '#FFFFFF', cloud: '#F5F7FB', grey: '#5B6B93', tick: '#1BA86B',
 };
 const TEMPLATES = ['don-hang', 'cau-hoi', 'bia', 'danh-sach', 'anh-that'];
-const BANNED = ['lương', 'thu nhập', 'miễn phí', 'cam kết', '100%'];
+// Từ cấm TRÊN ẢNH (brand guide + kế hoạch marketing T12)
+const BANNED = ['lương', 'thu nhập', 'miễn phí', 'cam kết', '100%', 'bao đậu', 'chắc chắn đi', 'bay nhanh', 'phí rẻ nhất', 'đảm bảo đỗ', '24/7', 'trọn đời', 'việc nhẹ lương cao'];
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // *chữ* -> chữ nghiêng serif màu đỏ (nhấn)
@@ -36,7 +37,7 @@ const css = (S) => `${fontCss}
 body{width:${S}px;height:${S}px;font-family:Inter,sans-serif;overflow:hidden;color:${C.navy}}
 .card{width:1080px;height:1080px;position:relative;overflow:hidden;transform-origin:0 0;transform:scale(${S / 1080})}
 .logo{position:absolute;top:60px;left:72px;display:flex;align-items:center;gap:16px;font-weight:800;font-size:26px;letter-spacing:1px;z-index:2}
-.logo img{height:64px;max-width:320px;object-fit:contain}
+.logo img{height:62px;max-width:300px;object-fit:contain}
 .mark{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px}
 .main{position:absolute;top:156px;left:72px;right:72px;bottom:226px;display:flex;flex-direction:column;z-index:1}
 .bottom{position:absolute;left:72px;right:72px;bottom:56px;z-index:2}
@@ -51,7 +52,8 @@ p,li,div{text-wrap:pretty}
 `;
 
 function logo(job, dark) {
-  const img = dataUri(dark ? job.logo_dark : job.logo_light);
+  const def = path.join(__dirname, '..', 'assets', dark ? 'logo-trang.png' : 'logo-do.png');
+  const img = dataUri((dark ? job.logo_dark : job.logo_light) || def);
   if (img) return `<div class="logo"><img src="${img}"></div>`;
   return `<div class="logo" style="color:${dark ? '#fff' : C.navy}"><div class="mark" style="background:${dark ? 'transparent' : C.red};border:${dark ? '3px solid #fff' : 'none'};color:#fff">TM</div>${esc(job.brand || 'TƯỜNG MINH JSC').toUpperCase()}</div>`;
 }
@@ -154,7 +156,7 @@ const T = {
 };
 
 function lint(job) {
-  const text = [job.tag, job.title, job.subtitle, job.note, ...(job.items || [])].join(' \n ').toLowerCase();
+  const text = [job.tag, job.title, job.subtitle, job.note, job.cta, job.footer_right, ...(job.items || [])].join(' \n ').toLowerCase();
   const warns = [];
   for (const w of BANNED) if (text.includes(w)) warns.push(`Có từ cấm: "${w}"`);
   if (/\d-\d|\S-\s|\s-\S/.test(text.replace(/[a-zà-ỹ]-[a-zà-ỹ]/gi, ''))) warns.push('Dấu gạch ngang cần khoảng trắng hai bên: "18 - 30"');
