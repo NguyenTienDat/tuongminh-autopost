@@ -205,7 +205,9 @@ function fireClaude(reason) {
 /** Nếu có việc cho Claude mà >20 phút chưa xong thì gọi lại (tối đa mỗi 20 phút). */
 function retryClaudeIfStuck(rows) {
   const pending = rows.filter((p) => [S.CAN_VIET, S.CAN_SUA, S.DANG_VIET].includes(p.v[P.STATUS - 1]));
-  if (!pending.length) return;
+  const ideaSh = SpreadsheetApp.getActive().getSheetByName(SH.IDEAS);
+  const ideasWaiting = ideaSh.getLastRow() > 1 && ideaSh.getRange(2, 4, ideaSh.getLastRow() - 1, 1).getValues().some((r) => r[0] === 'MOI');
+  if (!pending.length && !ideasWaiting) return;
   const last = Number(props().LAST_FIRE || 0);
   if (Date.now() - last < 20 * 60000) return;
   // Bài DANG_VIET quá 20 phút -> trả về hàng chờ
