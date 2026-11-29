@@ -75,6 +75,7 @@ Những thứ đã có sẵn:
 | `/bai <ý tưởng>` | Claude viết bài mới. Gửi ảnh kèm chú thích `/bai …` thì dùng ảnh đó |
 | `/donhang <thông tin đơn>` | Viết bài đơn hàng (mẫu thẻ đơn hàng) |
 | `/lich` | Xem các bài sắp đăng |
+| `/huyduyet` | Huỷ duyệt bài chưa đăng (bài được gửi lại để duyệt/sửa/bỏ) |
 | `/tamdung` · `/tieptuc` | Tạm dừng hoặc bật lại đăng tự động |
 | `/huy` | Huỷ thao tác sửa đang chờ |
 | Gửi ảnh **trả lời** vào tin nhắn bài | Thay ảnh cho bài đó |

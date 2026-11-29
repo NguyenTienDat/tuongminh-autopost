@@ -242,6 +242,7 @@ const HELP = [
   '/bai <ý tưởng> – Claude viết bài mới (gửi kèm ảnh: dùng ảnh đó)',
   '/donhang <thông tin đơn> – viết bài đơn hàng',
   '/lich – xem các bài sắp đăng',
+  '/huyduyet – huỷ duyệt bài chưa đăng',
   '/tamdung – tạm dừng đăng tự động',
   '/tieptuc – bật lại đăng tự động',
   '/huy – huỷ thao tác sửa đang chờ',
@@ -301,6 +302,12 @@ function onMessage(msg) {
     return say(cmd === 'tamdung' ? '⏸ Đã tạm dừng đăng tự động. Lệnh /bai vẫn dùng được.' : '▶️ Đã bật lại đăng tự động.');
   }
   if (cmd === 'lich') return say(scheduleText());
+  if (cmd === 'huyduyet') {
+    const ok = readPosts().filter((x) => x.v[P.STATUS - 1] === S.DA_DUYET);
+    if (!ok.length) return say('Không có bài nào đang chờ đăng.');
+    return tgJson('sendMessage', { chat_id: p.TELEGRAM_CHAT_ID, text: 'Chọn bài muốn huỷ duyệt:',
+      reply_markup: { inline_keyboard: ok.map((x) => [{ text: `↩️ ${tstr(x.v[P.TIME - 1])} – ${String(x.v[P.TOPIC - 1] || x.v[P.ID - 1]).slice(0, 40)}`, callback_data: 'unok:' + x.v[P.ID - 1] }]) } });
+  }
   if (cmd === 'bai' || cmd === 'donhang') {
     if (!arg && !photoId) return say('Anh gõ kèm ý tưởng nhé, ví dụ:\n/bai Mẹo phỏng vấn đơn nhà máy');
     const idea = (cmd === 'donhang' ? '[ĐƠN HÀNG] ' : '') + (arg || 'Viết bài dựa trên ảnh đính kèm');
@@ -320,6 +327,8 @@ function onMessage(msg) {
   if (text && !cmd) say('Anh muốn viết bài mới thì gõ /bai <ý tưởng> nhé. Gõ /trogiup để xem lệnh.');
 }
 
+function undoKb(id) { return { reply_markup: { inline_keyboard: [[{ text: '↩️ Huỷ duyệt', callback_data: 'unok:' + id }]] } }; }
+
 function requestEdit(post, note) {
   setCells(post.row, { [P.STATUS]: S.CAN_SUA, [P.EDIT]: note, [P.EDITS]: Number(post.v[P.EDITS - 1] || 0) + 1 });
   const ok = fireClaude(`Sửa bài ${post.v[P.ID - 1]}: ${note.slice(0, 200)}`);
@@ -334,6 +343,16 @@ function onButton(q) {
   const answer = (t) => tg('answerCallbackQuery', { callback_query_id: q.id, text: t || '' });
   if (!post) return answer('Không tìm thấy bài');
   const st = post.v[P.STATUS - 1];
+  if (act === 'unok') {
+    if (st !== S.DA_DUYET) return answer(st === S.DA_DANG || st === S.DANG_DANG ? 'Bài đã đăng rồi, không huỷ được' : 'Bài chưa ở trạng thái đã duyệt');
+    tgJson('editMessageReplyMarkup', { chat_id: p.TELEGRAM_CHAT_ID, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } });
+    // Bài tự đăng do anh chọn "Đăng ngay"/"Xếp lịch": bỏ giờ để duyệt lại chọn giờ mới
+    const patch = { [P.STATUS]: S.CHO_GUI };
+    if (post.v[P.SOURCE - 1] !== 'AUTO') patch[P.TIME] = '';
+    setCells(post.row, patch);
+    answer('Đã huỷ duyệt');
+    return say(`↩️ Đã huỷ duyệt bài ${id}. Bài KHÔNG đăng nữa, em gửi lại để anh duyệt / sửa / bỏ.`);
+  }
   if ([S.DA_DANG, S.BO, S.DANG_DANG].includes(st)) return answer('Bài này đã xử lý rồi');
   const clearButtons = () => tgJson('editMessageReplyMarkup', { chat_id: p.TELEGRAM_CHAT_ID, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } });
 
@@ -349,8 +368,8 @@ function onButton(q) {
         setCells(post.row, { [P.STATUS]: S.DA_DUYET });
         answer('Đã duyệt');
         const at = parseTime(post.v[P.TIME - 1]);
-        if (at && at <= new Date()) say('✅ Đã duyệt – giờ đăng đã qua nên em đăng ngay.');
-        else say(`✅ Đã duyệt bài ${id}. Sẽ đăng lúc ${tstr(post.v[P.TIME - 1])}.`);
+        if (at && at <= new Date()) say('✅ Đã duyệt – giờ đăng đã qua nên em đăng ngay.', undoKb(id));
+        else say(`✅ Đã duyệt bài ${id}. Sẽ đăng lúc ${tstr(post.v[P.TIME - 1])}.`, undoKb(id));
       } else {
         answer('Chọn thời điểm đăng');
         tgJson('sendMessage', { chat_id: p.TELEGRAM_CHAT_ID, text: `✅ Đã duyệt bài ${id}. Đăng khi nào anh?`,
@@ -361,13 +380,13 @@ function onButton(q) {
     }
     case 'now':
       clearButtons(); setCells(post.row, { [P.STATUS]: S.DA_DUYET, [P.TIME]: fmt(new Date()) });
-      answer('Đang đăng…'); say('🚀 Đang đăng bài ' + id + '…');
+      answer('Đang đăng…'); say('🚀 Bài ' + id + ' sẽ lên Fanpage trong khoảng 1 phút.', undoKb(id));
       break;
     case 'slot': {
       clearButtons();
       const slot = nextFreeSlot();
       setCells(post.row, { [P.STATUS]: S.DA_DUYET, [P.TIME]: slot });
-      answer('Đã xếp lịch'); say(`🕐 Bài ${id} sẽ đăng lúc ${slot}.`);
+      answer('Đã xếp lịch'); say(`🕐 Bài ${id} sẽ đăng lúc ${slot}.`, undoKb(id));
       break;
     }
     case 'edit':
