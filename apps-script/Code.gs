@@ -77,7 +77,12 @@ function tick() {
 
 /* ============================ CẤU HÌNH ============================ */
 
-function props() { return PropertiesService.getScriptProperties().getProperties(); }
+function props() {
+  const raw = PropertiesService.getScriptProperties().getProperties();
+  const out = {};
+  Object.keys(raw).forEach((k) => { out[k.trim()] = String(raw[k]).trim(); }); // bỏ dấu cách/xuống dòng khi dán token
+  return out;
+}
 function setProp(k, v) { PropertiesService.getScriptProperties().setProperty(k, String(v)); }
 
 function cfg() {
@@ -404,6 +409,7 @@ function savePhotoToDrive(fileId) {
 /* ============================ GỬI DUYỆT ============================ */
 
 function sendPending(rows) {
+  if (!props().TELEGRAM_CHAT_ID) return; // chưa /start thì chưa gửi
   rows.filter((p) => p.v[P.STATUS - 1] === S.CHO_GUI).forEach((p) => {
     const v = p.v;
     const id = v[P.ID - 1];
@@ -430,11 +436,11 @@ function sendPending(rows) {
           [{ text: '✅ Duyệt', callback_data: 'ok:' + id }, { text: '✏️ Sửa', callback_data: 'edit:' + id }],
           [{ text: '🔄 Đổi ảnh', callback_data: 'img:' + id }, { text: '🚫 Không ảnh', callback_data: 'noimg:' + id }, { text: '❌ Bỏ', callback_data: 'skip:' + id }],
         ] } });
-      if (r2.ok) ids.push(r2.result.message_id);
+      if (!r2.ok) throw new Error(r2.description || 'Telegram không nhận tin');
+      ids.push(r2.result.message_id);
       setCells(p.row, { [P.STATUS]: S.CHO_DUYET, [P.TGMSG]: ids.join(',') });
     } catch (e) {
-      setCells(p.row, { [P.STATUS]: S.LOI, [P.NOTE]: 'Gửi Telegram lỗi: ' + e.message });
-      log('telegram', 'ERROR', id + ': ' + e.message);
+      log('telegram', 'ERROR', id + ': ' + e.message + ' (sẽ thử lại)');
     }
   });
 }
