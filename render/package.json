@@ -1,0 +1,6 @@
+{
+  "name": "tuongminh-render",
+  "private": true,
+  "description": "Tạo ảnh bài đăng theo mẫu thương hiệu Tường Minh JSC",
+  "dependencies": { "@fontsource/lora": "^5.0.0" }
+}
