@@ -41,7 +41,17 @@ function caiDat() {
       report.push('✅ Kết nối Fanpage: ' + r.name);
     } catch (e) { report.push('❌ Token Facebook lỗi: ' + e.message); }
   }
-  if (p.TELEGRAM_TOKEN) tg('deleteWebhook', {});
+  if (p.TELEGRAM_TOKEN) {
+    tg('deleteWebhook', {});
+    // Bỏ toàn bộ tin nhắn/nút bấm cũ còn tồn trên Telegram để không bị xử lý lại
+    const pend = tg('getUpdates', { offset: -1, timeout: 0 });
+    if (pend.ok && pend.result.length) {
+      const next = pend.result[pend.result.length - 1].update_id + 1;
+      tg('getUpdates', { offset: next, timeout: 0, limit: 1 });
+      setProp('TG_OFFSET', next);
+      report.push('🧹 Đã bỏ các tin nhắn cũ còn tồn trên Telegram');
+    }
+  }
   log('caiDat', 'INFO', report.join(' | '));
   Logger.log(report.join('\n'));
   return report.join('\n');
@@ -174,6 +184,10 @@ function scheduleSlots(rows) {
 function fireClaude(reason) {
   const p = props();
   if (!p.ROUTINE_ID || !p.ROUTINE_TOKEN) { log('claude', 'WARN', 'Chưa cấu hình ROUTINE_ID/ROUTINE_TOKEN'); return false; }
+  if (Date.now() - Number(p.LAST_FIRE || 0) < 2 * 60000) { // Claude vừa được gọi: lần chạy đó sẽ xử lý luôn việc mới
+    log('claude', 'INFO', 'Bỏ qua gọi trùng (vừa gọi < 2 phút): ' + reason);
+    return true;
+  }
   const res = UrlFetchApp.fetch(`https://api.anthropic.com/v1/claude_code/routines/${p.ROUTINE_ID}/fire`, {
     method: 'post', contentType: 'application/json', muteHttpExceptions: true,
     headers: { Authorization: 'Bearer ' + p.ROUTINE_TOKEN, 'anthropic-version': '2023-06-01',
@@ -256,8 +270,16 @@ function pollTelegram() {
   const offset = Number(p.TG_OFFSET || 0);
   const r = tg('getUpdates', { offset: offset, timeout: 0, allowed_updates: JSON.stringify(['message', 'callback_query']) });
   if (!r.ok || !r.result.length) return;
+  // 1) Báo Telegram "đã nhận" NGAY, trước khi xử lý -> Telegram không gửi lại các tin này nữa
+  const last = Math.max.apply(null, r.result.map((u) => u.update_id));
+  setProp('TG_OFFSET', last + 1);
+  tg('getUpdates', { offset: last + 1, timeout: 0, limit: 1 });
+  // 2) Chống trùng lần nữa bằng bộ nhớ đệm 6 giờ
+  const cache = CacheService.getScriptCache();
   r.result.forEach((u) => {
-    setProp('TG_OFFSET', u.update_id + 1); // ghi trước để không xử lý trùng
+    const key = 'upd_' + u.update_id;
+    if (cache.get(key)) return;
+    cache.put(key, '1', 21600);
     try {
       if (u.callback_query) onButton(u.callback_query);
       else if (u.message) onMessage(u.message);
@@ -311,7 +333,10 @@ function onMessage(msg) {
   if (cmd === 'bai' || cmd === 'donhang') {
     if (!arg && !photoId) return say('Anh gõ kèm ý tưởng nhé, ví dụ:\n/bai Mẹo phỏng vấn đơn nhà máy');
     const idea = (cmd === 'donhang' ? '[ĐƠN HÀNG] ' : '') + (arg || 'Viết bài dựa trên ảnh đính kèm');
-    SpreadsheetApp.getActive().getSheetByName(SH.IDEAS).appendRow([idea, photoId, 'telegram', 'MOI', fmt(new Date()), '']);
+    const ideaSh = SpreadsheetApp.getActive().getSheetByName(SH.IDEAS);
+    const recent = ideaSh.getLastRow() > 1 ? ideaSh.getRange(Math.max(2, ideaSh.getLastRow() - 9), 1, Math.min(10, ideaSh.getLastRow() - 1), 5).getValues() : [];
+    if (!photoId && recent.some((x) => x[0] === idea && Date.now() - (parseTime(x[4]) || 0) < 10 * 60000)) return say('Ý tưởng này vừa được gửi, Claude đang viết rồi ạ.');
+    ideaSh.appendRow([idea, photoId, 'telegram', 'MOI', fmt(new Date()), '']);
     const ok = fireClaude('Ý tưởng mới từ Telegram: ' + idea.slice(0, 200));
     return say(ok ? '✍️ Claude đang viết, khoảng 2 - 5 phút nữa em gửi bài để anh duyệt.' : '⚠️ Chưa gọi được Claude – ý tưởng đã lưu vào Sheet, lần chạy sau sẽ viết.');
   }
